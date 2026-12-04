@@ -1,8 +1,43 @@
-# Pocket Plan repository history
+# Commit log
 
-## 2026-12-05 — Initialize private GitHub repository
+Each entry is included in the commit it describes. Match subjects with `git log --oneline -- COMMIT_LOG.md`.
 
-- Created the private repository `bingqian0328/pocket-plan`.
-- Restricted the ChatGPT Codex Connector installation to this repository.
-- Source import follows in the next commit; local secrets and personal data are excluded.
-- Verification: repository visibility is private and push access is available.
+## 2026-12-05 — feat: build personal budgeting and savings workspace
+
+- Add mobile-friendly Next.js dashboard with daily, weekly, monthly and yearly spending, period navigation and category charts.
+- Implement expense add/edit/delete, quick repeats, search, filtering and CSV exports with precise integer-sen arithmetic.
+- Include all seven requested categories, category management, monthly budgets, savings targets and contributions, manual portfolio balances and JSON backup export.
+- Add Supabase PostgreSQL migration, per-user RLS, email-link authentication and paginated cloud persistence; isolate demo, device and cloud data.
+- Add setup documentation, GitHub connection helper, logged-commit helper, AGENTS.md and a pre-commit check requiring this log.
+- Validation: TypeScript passes; all 13 financial/reporting tests pass; optimized Next.js static production build passes.
+- Verification limits: browser/native connection unavailable, local preview listener denied by this environment, and live Supabase tests require a configured project. GitHub repo creation remains blocked by missing CLI/API capability.
+
+## 2026-12-05 — docs: record verification and delivery status
+
+- Document passing typecheck, all 13 reporting tests and the successful optimized Next.js build.
+- Record remaining GitHub creation, hosting DNS, browser access and live Supabase setup limits without claiming those steps succeeded.
+- Add instructions for the prebuilt runnable delivery and enabling the per-commit Markdown check on future clones.
+- Validation: documentation-only update; application build and tests unchanged from the preceding verified source.
+
+## 2026-12-05 — fix: load cloud settings with their actual primary key
+
+- Use user_id when ordering settings, whose schema has no id column, so authenticated cloud loading can complete.
+- Extract owner-filtered paginated reads and reject failed pages instead of displaying incomplete historical totals.
+- Add regression coverage for settings loading, more than 1000 expenses, interrupted pagination and empty responses.
+- Validation: TypeScript passes, all 17 tests pass, and optimized Next.js static production build passes. Supabase provisioning remains pending user sign-in.
+
+## 2026-12-05 — docs: record provisioned Supabase project and connection setup
+
+- Create Pocket Plan Personal Free organization and pocket-plan database in Singapore through the owner-authenticated Supabase dashboard.
+- Run the schema and live rollback-only PostgreSQL isolation tests successfully; configure exact localhost and 127.0.0.1 email sign-in redirects.
+- Configure the public project URL and publishable key in the running app and ignored local environment, and rebuild the production app with those defaults.
+- Send the first owner email sign-in link. Authenticated app session and expense save verification remain pending the owner opening it.
+- Validation: live schema execution succeeded; cross-user isolation tests completed without errors; production build and TypeScript checks pass. No database passwords or secret/service-role keys were committed.
+
+
+## 2026-12-05 — Publish source to private GitHub repository
+
+- Imported the current Pocket Plan source into `bingqian0328/pocket-plan`.
+- Excluded local environment values, personal records, dependencies and generated output.
+- Verification: scanned all four local commits for credential patterns; no matches found.
+- No functional code changed. The GitHub import starts a separate history from the local repository.

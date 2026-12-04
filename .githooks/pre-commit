@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if git diff --cached --quiet -- COMMIT_LOG.md; then
+  echo 'Every commit must include its changes in COMMIT_LOG.md.' >&2
+  echo 'Use npm run commit -- "subject" "change" "Validation: ..." after staging files.' >&2
+  exit 1
+fi

@@ -1,0 +1,45 @@
+# Delivery and setup status
+
+## Implemented
+
+- Next.js App Router website with responsive desktop/mobile layouts.
+- Everyday expense entry, editing, deletion and quick repeats.
+- Daily, weekly, monthly and yearly spending dashboards and historical period navigation.
+- Seven requested default spending categories and custom categories.
+- Overall monthly and individual category budgets.
+- Savings goals, contribution tracking and manual asset/portfolio visualization.
+- CSV and JSON exports, labelled sample data and device-only persistence.
+- Supabase email-link sign-in, cloud CRUD implementation, PostgreSQL schema and owner-based RLS.
+- Commit log helper, project guidance and a pre-commit log check.
+
+## Verified in this workspace
+
+- TypeScript: passed.
+- Financial/reporting and cloud-pagination tests: 17 passed, 0 failed.
+- Next.js optimized static production build: passed.
+- Production output is available in `out/` (included in the runnable delivery archive, not tracked in Git).
+- Supabase Free project created in Singapore; schema and per-user policies installed successfully.
+- Live PostgreSQL isolation tests passed, with all synthetic test data rolled back.
+- Local sign-in redirects configured and the first Pocket Plan sign-in email sent successfully. See `SUPABASE_SETUP.md`.
+
+## Not yet completed or verified
+
+- **GitHub:** local Git history exists, but the private remote repository has not yet been created. Initial setup was blocked by unavailable CLI/browser access; browser access is now restored.
+- **Hosting:** source synchronization was attempted using the private hosting service. It failed with `Could not resolve host: git.chatgpt-team.site`; there is no verified live deployment URL.
+- **First app sign-in:** the owner needs to open the emailed sign-in link. Authenticated app loading and expense persistence will be verified afterward. Database user isolation has already passed live testing.
+- **Browser QA:** browser control is restored, and the local dashboard and Settings screens are confirmed to load. Mobile layout testing remains pending.
+- **Local HTTP preview:** the initial workspace listener was denied, but the user-started app is now reachable in Chrome at http://127.0.0.1:3000.
+
+## Run the prebuilt delivery
+
+With Node.js 22.18+ installed, extract the runnable archive, open its `pocket-plan` directory and run:
+
+```sh
+node scripts/serve.mjs
+```
+
+Then open http://localhost:3000. This uses the included build and needs no dependency installation. For source changes, follow `npm install` and the normal commands in the README.
+
+## Continue development
+
+The local repository contains real Git commits. Find their hashes with `git log --oneline`; each has a corresponding entry in `COMMIT_LOG.md`. The source archive omits `.git`, dependencies, secrets and build artifacts. The runnable archive includes the optimized `out/` files and static server but also omits dependencies and secrets.
