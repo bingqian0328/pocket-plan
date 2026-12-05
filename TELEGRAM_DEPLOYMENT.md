@@ -1,5 +1,16 @@
 # Vercel and Telegram
 
+## Current deployment — 2026-12-05
+
+- Production website: https://pocket-plan-pi.vercel.app
+- Vercel project: https://vercel.com/bingqian0328s-projects/pocket-plan
+- Personal Hobby project imports the existing private `bingqian0328/pocket-plan` repository and its `main` branch. No organisation copy, paid upgrade or trial was used.
+- The three public configuration values and the approved server-only Supabase secret are configured for Production. The authentication-enabled redeployment reached Ready.
+- Supabase Site URL and its exact allowed production redirect are `https://pocket-plan-pi.vercel.app`; both existing local development redirects remain.
+- BotFather confirmed the Open app menu and main Mini App URL were saved to this production address.
+- Vercel's optional model-training data sharing is opted out.
+- Telegram's first-launch disclosure is awaiting owner confirmation before end-to-end authentication testing. No owner backup has been imported.
+
 Pocket Plan now needs a Next.js server for `/api/auth/telegram`; a static export cannot provide Telegram authentication. `npm run build` creates `.next/`; use `npm start` for production or deploy with Vercel's Next.js preset. The older `scripts/serve.mjs` serves previous static exports only.
 
 ## Vercel

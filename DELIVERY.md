@@ -1,5 +1,15 @@
 # Delivery and setup status
 
+## Vercel production deployment — 2026-12-05
+
+- Live website: https://pocket-plan-pi.vercel.app. The HTTPS dashboard loads without a Vercel login interstitial.
+- Deployed the existing private personal GitHub repository on Vercel Hobby; `main` is the production branch.
+- Configured Production environment variables and, with owner approval, the server-only Supabase credential. The updated deployment reached Ready.
+- Configured the exact Supabase production Site URL and allowed redirect, retaining the two local development redirects.
+- Linked @pocketplan_bq_bot's Open app menu and main Mini App to the live production website; BotFather confirmed both settings.
+- Opted out of Vercel's optional model-training data sharing.
+- Pending: owner confirmation of Telegram's first-launch IP/device disclosure, end-to-end Telegram session testing, iOS/Android checks, and an owner-reviewed backup import. Existing owner device records remain unchanged.
+
 ## Telegram Mini App preparation — 2026-12-05
 
 - Created Pocket Plan bot @pocketplan_bq_bot (ID 9284626593) and saved its introduction.

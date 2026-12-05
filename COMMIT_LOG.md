@@ -70,3 +70,10 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 - Created @pocketplan_bq_bot; applied migration 003 and passed live rollback-only import, ownership, duplicate and anonymous-access checks.
 - Validation: 31 automated tests, TypeScript, production Next.js build and normal-browser Settings preview pass.
 - Remaining: Vercel account sign-in, server credential setup, deployment, bot HTTPS linkage, real Telegram device testing and owner-reviewed data import.
+
+## 2026-12-05 — docs: record Vercel production deployment and bot linkage
+
+- Record the live Hobby deployment, production-only environment configuration, exact Supabase redirects and BotFather launch settings.
+- Validation: production deployment reached Ready; HTTPS dashboard loads; secret is stored only in Vercel server configuration; BotFather confirmed menu and main Mini App URLs.
+- Documentation-only change; existing 31 tests and production build passed in the implementation commit.
+- Remaining: owner confirmation of Telegram first-launch disclosure, end-to-end session and device checks, and reviewed owner-data import.
