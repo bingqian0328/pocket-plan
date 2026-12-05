@@ -4,7 +4,7 @@
 
 - Production website: https://pocket-plan-pi.vercel.app
 - Vercel project: https://vercel.com/bingqian0328s-projects/pocket-plan
-- Personal Hobby project imports the existing private `bingqian0328/pocket-plan` repository and its `main` branch. No organisation copy, paid upgrade or trial was used.
+- Personal Hobby project imports the existing `bingqian0328/pocket-plan` repository and its `main` branch. The owner chose public visibility; keep it public. No organisation copy, paid upgrade or trial was used.
 - The three public configuration values and the approved server-only Supabase secret are configured for Production. The authentication-enabled redeployment reached Ready.
 - Supabase Site URL and its exact allowed production redirect are `https://pocket-plan-pi.vercel.app`; both existing local development redirects remain.
 - BotFather confirmed the Open app menu and main Mini App URL were saved to this production address.

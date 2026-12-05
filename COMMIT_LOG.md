@@ -83,3 +83,8 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 - Record successful owner-approved Mini App launch, Telegram sign-in, authenticated cloud refresh and native Back navigation.
 - Validation: verified the running production application in Telegram Web; this commit updates documentation only.
 - Remaining: iOS/Android client checks and reviewed backup import; original owner device data is unchanged.
+
+## 2026-12-05 — docs: preserve owner-selected public repository visibility
+
+- Correct deployment notes to record the owner explicitly chose public visibility. No visibility change was submitted.
+- Validation: latest automatic production deployment is Ready and current; Telegram login and cloud refresh were verified. Documentation-only change.
