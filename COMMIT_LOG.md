@@ -62,3 +62,11 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 - Apply additive Supabase migration for currencies and goal sources with supported-value constraints, owner-checked links and unchanged per-user RLS.
 - Validation: all 25 tests, TypeScript and optimized production build pass; live rollback-only database ownership/constraint checks pass; desktop/mobile browser checks confirm public FX retrieval, USD add/edit, linked-goal recalculation, reload persistence and snapshot-on-unlink.
 - Use the public provider at the user's request; reference rates publish once or a few times daily, not tick-by-tick. Browser mutation checks used isolated sample data. Updated build verified on port 3000 and temporary port 3001 server stopped.
+
+## 2026-12-05 — feat: prepare Telegram Mini App and reviewed cloud import
+
+- Add production Telegram Ed25519 validation, stable Supabase identities and server-only session issuance; keep the bot token out of Vercel.
+- Add native Telegram navigation and safe-area spacing, plus reviewed one-time backup import with atomic owner-scoped database writes.
+- Created @pocketplan_bq_bot; applied migration 003 and passed live rollback-only import, ownership, duplicate and anonymous-access checks.
+- Validation: 31 automated tests, TypeScript, production Next.js build and normal-browser Settings preview pass.
+- Remaining: Vercel account sign-in, server credential setup, deployment, bot HTTPS linkage, real Telegram device testing and owner-reviewed data import.

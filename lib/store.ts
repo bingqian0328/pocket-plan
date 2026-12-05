@@ -4,6 +4,7 @@ import { createClient, type Session, type SupabaseClient } from "@supabase/supab
 import { readAllUserRows, type CloudTable } from "./cloud";
 import { encodeRecord as encode, decodeGoal, decodeAsset } from "./cloud-records";
 import { demoData, emptyData, type Asset, type Category, type Data, type Expense, type Goal, type RecordKind, type Settings } from "./model";
+import { telegramApp } from "./telegram";
 
 type Mode = "demo" | "local" | "cloud";
 type Row = Category | Expense | Goal | Asset;
@@ -30,11 +31,14 @@ export function usePocket() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [cloudLoading, setCloudLoading] = useState(false);
+  const [telegramStatus, setTelegramStatus] = useState<"browser" | "pending" | "ready" | "error">("browser");
+  const launchRequest = useRef<Promise<{ access_token: string; refresh_token: string }> | null>(null);
   const clientRef = useRef<SupabaseClient | null>(null);
   const unsubscribe = useRef<(() => void) | null>(null);
   const readyUser = useRef<string | null>(null);
   const fetchGeneration = useRef(0);
   const mutationLock = useRef(false);
+  const authUser = useRef<string | null>(null);
 
   const loadCloud = useCallback(async (client: SupabaseClient, userId: string) => {
     const generation = ++fetchGeneration.current;
@@ -70,10 +74,12 @@ export function usePocket() {
     unsubscribe.current?.();
     clientRef.current = client;
     const { data: listener } = client.auth.onAuthStateChange((event, next) => {
+      if (clientRef.current !== client) return;
+      authUser.current = next?.user.id ?? null;
       setSession(next);
       if (next && (event === "SIGNED_IN" || event === "INITIAL_SESSION") && readyUser.current !== next.user.id) {
         // Supabase auth callbacks must not await other client calls.
-        setTimeout(() => void loadCloud(client, next.user.id), 0);
+        setTimeout(() => { if (clientRef.current === client && authUser.current === next.user.id) void loadCloud(client, next.user.id); }, 0);
       }
       if (!next && event === "SIGNED_OUT") {
         ++fetchGeneration.current; readyUser.current = null; setMode("local");
@@ -94,9 +100,13 @@ export function usePocket() {
       setMode(initialMode); setData(initial);
       const storedConfig = localStorage.getItem(CONFIG_KEY);
       const env = { url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", key: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" };
-      const connection = storedConfig ? JSON.parse(storedConfig) as Connection : env;
+      const app = telegramApp();
+      const connection = app?.initData ? env : storedConfig ? JSON.parse(storedConfig) as Connection : env;
       setConfig(connection);
-      if (connection.url && connection.key) attachClient(connection);
+      if (app?.initData) {
+        setTelegramStatus("pending");
+        void signInTelegram(connection);
+      } else if (connection.url && connection.key) attachClient(connection);
     } catch { setData(demoData()); setError("Browser storage could not be read. Export your data before leaving this session."); }
     return () => { unsubscribe.current?.(); ++fetchGeneration.current; };
   }, [attachClient]);
@@ -152,6 +162,39 @@ export function usePocket() {
     if (issue) throw new Error(issue.message);
   }
   async function signOut() { const { error: issue } = await clientRef.current!.auth.signOut(); if (issue) throw new Error(issue.message); }
+  async function signInTelegram(connection = config) {
+    setTelegramStatus("pending"); setError("");
+    try {
+      const app = telegramApp();
+      if (!app?.initData) throw new Error("Open Pocket Plan using the bot's Open app button.");
+      const client = attachClient(connection);
+      launchRequest.current ??= fetch("/api/auth/telegram", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData: app.initData }), cache: "no-store" }).then(async response => {
+        const result = await response.json();
+        if (!response.ok || !result.access_token || !result.refresh_token) throw new Error(result.error ?? "Telegram sign-in failed.");
+        return result;
+      });
+      const tokens = await launchRequest.current;
+      // Always verify this launch, even if another identity is cached on this device.
+      ++fetchGeneration.current; readyUser.current = null; setData(null);
+      const { error: issue } = await client.auth.setSession(tokens);
+      if (issue) throw issue;
+      setTelegramStatus("ready");
+    } catch (issue) {
+      launchRequest.current = null;
+      setError(issue instanceof Error ? issue.message : "Telegram sign-in failed.");
+      setTelegramStatus("error");
+    }
+  }
+  async function importBackup(payload: Data) {
+    if (mode !== "cloud" || !session || readyUser.current !== session.user.id || !clientRef.current || mutationLock.current) throw new Error("Wait for your signed-in cloud workspace.");
+    mutationLock.current = true; setBusy(true);
+    try {
+      const client = clientRef.current;
+      const { error: issue } = await client.rpc("import_pocket_backup", { payload });
+      if (issue) throw new Error(issue.message);
+      await loadCloud(client, session.user.id);
+    } finally { mutationLock.current = false; setBusy(false); }
+  }
   function refresh() { if (clientRef.current && session) void loadCloud(clientRef.current, session.user.id); }
-  return { data, mode, session, config, error, busy, cloudLoading, save, remove, saveSettings, startLocal, signIn, signOut, refresh, clearError: () => setError("") };
+  return { data, mode, session, config, error, busy, cloudLoading, telegramStatus, signInTelegram, importBackup, save, remove, saveSettings, startLocal, signIn, signOut, refresh, clearError: () => setError("") };
 }

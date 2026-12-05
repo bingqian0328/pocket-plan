@@ -14,12 +14,12 @@ A personal budgeting and savings website built with **Next.js 16, React 19, Type
 - Savings goals can track a manual amount, total net worth, or selected portfolio assets.
 - Desktop sidebar, mobile drawer, floating quick-add button and home-screen manifest.
 - Labelled demo workspace, device-only workspace, and optional authenticated cloud workspace.
-- JSON backup export, accessible dialogs, keyboard controls and reduced-motion support.
+- JSON backup export and reviewed one-time import into an empty cloud workspace, accessible dialogs, keyboard controls and reduced-motion support.
 - Per-commit Markdown change records and a helper that appends the log before committing.
 
 ## Database recommendation
 
-**Supabase (PostgreSQL)** is recommended: structured records, email sign-in, backups available through the provider, and row-level security to keep each user's records private. The browser only receives a public publishable key. The SQL migration implements ownership policies and database validation; no service-role key belongs in this app.
+**Supabase (PostgreSQL)** is recommended: structured records, email sign-in, backups available through the provider, and row-level security to keep each user's records private. The browser only receives a public publishable key. The SQL migration implements ownership policies and database validation; a Supabase secret is used only by the server-side Telegram login endpoint and must never reach the browser.
 
 Cloud setup is **not provisioned automatically**. Until you configure your own project, the website runs in labelled demo or device-only mode. Device-only data stays in this browser's localStorage; clearing browser data removes it. Local records are not automatically migrated when signing in. Export a backup before switching devices.
 
@@ -40,12 +40,12 @@ npm test
 npm run build
 ```
 
-The app is a real Next.js App Router project using `output: "export"`. `npm run build` produces `out/`, which can be served by any static host. Use `npm start` for a production preview at http://localhost:3000. The bundled static server also supports `PORT` and `HOST` environment variables.
+The app uses Next.js App Router with a server-side Telegram login endpoint. `npm run build` produces `.next/`; use `npm start` for a production preview at http://localhost:3000. Deploy using Vercel’s Next.js preset. Static-only hosting cannot run Telegram authentication. See [TELEGRAM_DEPLOYMENT.md](TELEGRAM_DEPLOYMENT.md) for environment variables, bot configuration and the reviewed import flow.
 
 ## Connect Supabase
 
 1. Create a project at https://supabase.com/dashboard. Choose a suitable region, such as Singapore.
-2. Open **SQL Editor**, paste `supabase/migrations/001_initial.sql`, and run it once in a new project. This creates categories, expenses, goals, assets and settings, enables RLS, and initializes new users with the seven categories. Then run `002_asset_currencies_and_goal_links.sql` once to add asset currencies and portfolio-linked goals. Existing projects only need migration 002.
+2. Open **SQL Editor**, paste `supabase/migrations/001_initial.sql`, and run it once in a new project. This creates categories, expenses, goals, assets and settings, enables RLS, and initializes new users with the seven categories. Then run `002_asset_currencies_and_goal_links.sql` once to add asset currencies and portfolio-linked goals. Existing projects need only migrations they have not already applied. Run `003_reviewed_import.sql` once to enable the transactional one-time backup import.
 3. In **Authentication → Providers → Email**, enable email sign-in. Configure a production SMTP provider when you need delivery beyond Supabase's default test email restrictions.
 4. In **Authentication → URL Configuration**, set your deployed app's exact origin as Site URL and an allowed redirect URL. For development, also add `http://localhost:3000`. Magic links must open in the browser/device where you want to use the app.
 5. Copy the **Project URL** and **public publishable key** from the project API settings. A legacy `anon` key is also supported. Never copy a `service_role` or secret key.
@@ -72,7 +72,7 @@ The Settings configuration is useful on a static deployment and is retained on t
 - Net worth is the sum of assets valued in MYR. Original USD balances remain in USD. Expense entry does not debit an account. No bank connection or live securities/crypto quotes are included.
 - Manual goals track entered amounts and contributions. Linked goals derive their MYR progress from total net worth or selected assets on each render, including after FX refresh; linked goals use Manage link instead of Add savings. Unlinking prefills the current value as a manual snapshot. Goals are never added to net worth. Overlapping links are labelled as tracked progress, not separate balances. Removed assets leave a visible unresolved link until edited.
 - Monthly subscriptions is a category. This version does not schedule or charge recurring transactions automatically.
-- JSON backup export is included; an import/restore interface is not included yet.
+- JSON backups can be reviewed and imported once into an empty signed-in cloud workspace. Initial categories, budgets and monthly settings are replaced; original backup and device records remain unchanged. Existing nonempty accounts cannot be overwritten. Telegram and email accounts are separate and are never silently merged.
 
 ## Public USD/MYR reference rates
 

@@ -1,5 +1,14 @@
 # Delivery and setup status
 
+## Telegram Mini App preparation — 2026-12-05
+
+- Created Pocket Plan bot @pocketplan_bq_bot (ID 9284626593) and saved its introduction.
+- Added server-verified Telegram login using the production Ed25519 public key, stable Supabase auth identities, native Back button and safe-area support. No bot token is required by the website.
+- Added reviewed JSON backup import with atomic owner-scoped writes, preserved native currency, remapped links and one-time receipts. Applied migration 003 to the live Supabase project.
+- Validation: 31 tests, TypeScript and production Next.js build pass. Rollback-only live database tests pass for atomic failure, USD preservation, linked goals, duplicate rejection, cross-user isolation and anonymous rejection. Normal-browser Settings/import guidance loads in the production preview.
+- Pending: Vercel sign-in, project import/deployment and server-only Supabase credential configuration; bot HTTPS/Main Mini App/menu linkage; real Telegram session and device QA; review and confirmation before importing owner records. No live hosting URL yet.
+- This version requires a Next.js server; older static-export delivery notes below describe earlier builds.
+
 ## USD assets and portfolio-linked goals — 2026-12-05
 
 - Add MYR/USD asset currency selection with native balances preserved and converted MYR estimates.
