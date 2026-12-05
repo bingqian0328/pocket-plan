@@ -1,7 +1,9 @@
 export type Category = { id: string; name: string; color: string; icon: string; budget: number };
 export type Expense = { id: string; amount: number; categoryId: string; note: string; date: string; createdAt: string };
-export type Goal = { id: string; name: string; target: number; saved: number; deadline: string; color: string };
-export type Asset = { id: string; name: string; type: "Cash & savings" | "Stocks & ETFs" | "Crypto" | "Other"; value: number };
+export type GoalSource = "manual" | "net_worth" | "assets";
+export type Goal = { id: string; name: string; target: number; saved: number; deadline: string; color: string; source?: GoalSource; assetIds?: string[] };
+// Value is integer minor units of the original currency; legacy records are MYR.
+export type Asset = { id: string; name: string; type: "Cash & savings" | "Stocks & ETFs" | "Crypto" | "Other"; value: number; currency?: "MYR" | "USD" };
 export type Settings = { monthlyBudget: number; monthlyIncome: number };
 export type Data = { categories: Category[]; expenses: Expense[]; goals: Goal[]; assets: Asset[]; settings: Settings };
 export type RecordKind = "categories" | "expenses" | "goals" | "assets";

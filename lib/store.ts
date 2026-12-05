@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { readAllUserRows, type CloudTable } from "./cloud";
+import { encodeRecord as encode, decodeGoal, decodeAsset } from "./cloud-records";
 import { demoData, emptyData, type Asset, type Category, type Data, type Expense, type Goal, type RecordKind, type Settings } from "./model";
 
 type Mode = "demo" | "local" | "cloud";
@@ -18,11 +19,6 @@ function getClient(config: Connection): SupabaseClient {
     try { const payload = JSON.parse(atob(config.key.split(".")[1].replaceAll("-", "+").replaceAll("_", "/"))); if (payload.role !== "anon") throw new Error("not public"); } catch { throw new Error("Only a public anon key is allowed. Never use a service_role key."); }
   }
   return createClient(url.origin, config.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-}
-function encode(kind: RecordKind, row: Row, userId: string): Record<string, unknown> {
-  if (kind === "expenses") { const e = row as Expense; return { id: e.id, user_id: userId, amount: e.amount, category_id: e.categoryId, note: e.note, date: e.date, created_at: e.createdAt }; }
-  if (kind === "goals") { const g = row as Goal; return { ...g, deadline: g.deadline || null, user_id: userId }; }
-  return { ...row, user_id: userId };
 }
 function decodeExpense(e: Record<string, unknown>): Expense { return { id: String(e.id), amount: Number(e.amount), categoryId: String(e.category_id), note: String(e.note), date: String(e.date), createdAt: String(e.created_at) }; }
 
@@ -63,7 +59,7 @@ export function usePocket() {
       }
       if (generation !== fetchGeneration.current) return;
       const pref = settings[0];
-      setData({ categories: loadedCategories, expenses: expenses.map(decodeExpense), goals: goals as Goal[], assets: assets as Asset[], settings: { monthlyBudget: Number(pref?.monthly_budget ?? 500000), monthlyIncome: Number(pref?.monthly_income ?? 0) } });
+      setData({ categories: loadedCategories, expenses: expenses.map(decodeExpense), goals: goals.map(decodeGoal), assets: assets.map(decodeAsset), settings: { monthlyBudget: Number(pref?.monthly_budget ?? 500000), monthlyIncome: Number(pref?.monthly_income ?? 0) } });
       setMode("cloud"); localStorage.setItem(MODE_KEY, "cloud"); readyUser.current = userId; setError("");
     } catch (issue) { if (generation === fetchGeneration.current) setError(`Could not load cloud data. Check that the SQL migration has been run. ${issue instanceof Error ? issue.message : (issue as { message?: string }).message ?? "Please retry."}`); }
     finally { if (generation === fetchGeneration.current) setCloudLoading(false); }

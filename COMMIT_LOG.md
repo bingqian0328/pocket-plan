@@ -54,3 +54,11 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 
 - Retain the existing GitHub publication entry alongside the Honeycomb implementation log.
 - Verification: documentation-only change; the verified application build is unchanged.
+
+## 2026-12-05 — feat: add USD assets and portfolio-linked savings goals
+
+- Add native MYR/USD asset balances, public Frankfurter conversion, exact integer rounding, reference dates, refresh and cached/unavailable rate states.
+- Link savings goals to total net worth or selected assets; recalculate progress when balances or rates change, preserve manual mode, and handle overlapping or removed links explicitly.
+- Apply additive Supabase migration for currencies and goal sources with supported-value constraints, owner-checked links and unchanged per-user RLS.
+- Validation: all 25 tests, TypeScript and optimized production build pass; live rollback-only database ownership/constraint checks pass; desktop/mobile browser checks confirm public FX retrieval, USD add/edit, linked-goal recalculation, reload persistence and snapshot-on-unlink.
+- Use the public provider at the user's request; reference rates publish once or a few times daily, not tick-by-tick. Browser mutation checks used isolated sample data. Updated build verified on port 3000 and temporary port 3001 server stopped.

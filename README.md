@@ -10,7 +10,8 @@ A personal budgeting and savings website built with **Next.js 16, React 19, Type
 - Add categories, edit category budgets, and set an overall monthly budget.
 - Search and filter transactions; export a selected period or all expenses to CSV.
 - Savings goals with targets, deadlines, contributions and progress indicators.
-- Manual portfolio balances and asset allocation in MYR.
+- Portfolio balances in MYR or USD, automatically valued in MYR using public USD/MYR reference rates.
+- Savings goals can track a manual amount, total net worth, or selected portfolio assets.
 - Desktop sidebar, mobile drawer, floating quick-add button and home-screen manifest.
 - Labelled demo workspace, device-only workspace, and optional authenticated cloud workspace.
 - JSON backup export, accessible dialogs, keyboard controls and reduced-motion support.
@@ -44,7 +45,7 @@ The app is a real Next.js App Router project using `output: "export"`. `npm run 
 ## Connect Supabase
 
 1. Create a project at https://supabase.com/dashboard. Choose a suitable region, such as Singapore.
-2. Open **SQL Editor**, paste `supabase/migrations/001_initial.sql`, and run it once in a new project. This creates categories, expenses, goals, assets and settings, enables RLS, and initializes new users with the seven categories.
+2. Open **SQL Editor**, paste `supabase/migrations/001_initial.sql`, and run it once in a new project. This creates categories, expenses, goals, assets and settings, enables RLS, and initializes new users with the seven categories. Then run `002_asset_currencies_and_goal_links.sql` once to add asset currencies and portfolio-linked goals. Existing projects only need migration 002.
 3. In **Authentication → Providers → Email**, enable email sign-in. Configure a production SMTP provider when you need delivery beyond Supabase's default test email restrictions.
 4. In **Authentication → URL Configuration**, set your deployed app's exact origin as Site URL and an allowed redirect URL. For development, also add `http://localhost:3000`. Magic links must open in the browser/device where you want to use the app.
 5. Copy the **Project URL** and **public publishable key** from the project API settings. A legacy `anon` key is also supported. Never copy a `service_role` or secret key.
@@ -62,16 +63,26 @@ The Settings configuration is useful on a static deployment and is retained on t
 
 ## Financial and reporting rules
 
-- Store money in integer **sen**, display it as MYR. Inputs accept at most two decimal places.
+- Store money in integer **minor units**: sen for MYR and cents for USD. Existing assets without a currency are MYR. Inputs accept at most two decimal places; convert each USD asset with decimal integer arithmetic and round half-up once to MYR sen.
 - Reporting date: `Asia/Kuala_Lumpur`. Weeks start Monday. An expense has a calendar date, not a time-of-day reporting bucket.
 - Daily chart shows category totals; weekly/monthly charts show days; yearly chart shows months.
 - Comparisons use the full previous period against the current period recorded so far. They are not elapsed-period-normalized forecasts.
 - Overview's four summary cards and monthly budget always refer to the current date. Chart and transaction filters use the selected historical period.
 - Category budgets and the overall monthly budget are independent. Their totals are displayed explicitly.
-- Net worth is the sum of manually entered assets. Expense entry does not automatically debit an account. No bank connection or live market quotes are included.
-- Goals track earmarked amounts; they are not added to portfolio net worth. Adding a contribution does not transfer real money.
+- Net worth is the sum of assets valued in MYR. Original USD balances remain in USD. Expense entry does not debit an account. No bank connection or live securities/crypto quotes are included.
+- Manual goals track entered amounts and contributions. Linked goals derive their MYR progress from total net worth or selected assets on each render, including after FX refresh; linked goals use Manage link instead of Add savings. Unlinking prefills the current value as a manual snapshot. Goals are never added to net worth. Overlapping links are labelled as tracked progress, not separate balances. Removed assets leave a visible unresolved link until edited.
 - Monthly subscriptions is a category. This version does not schedule or charge recurring transactions automatically.
 - JSON backup export is included; an import/restore interface is not included yet.
+
+## Public USD/MYR reference rates
+
+The browser fetches `https://api.frankfurter.dev/v2/rate/USD/MYR` from [Frankfurter](https://frankfurter.dev/), without an API key. Only the currency pair is sent, never asset balances, names, account data or credentials.
+
+The app checks on load, every 60 seconds while visible, on focus/return online, and on manual refresh. Frankfurter publishes reference rates once or a few times daily; these are valuation estimates, not executable or tick-by-tick trading quotes, and exclude exchange fees. The source date and last check time are displayed.
+
+A validated last available rate is cached locally and labelled when a refresh fails. With no usable rate, USD-dependent totals and goal progress show unavailable; MYR-only assets and manual goals still work. No hardcoded or 1:1 fallback is used.
+
+Run `supabase/tests/currency_and_links.sql` for rollback-only ownership and constraint checks after migration 002.
 
 ## GitHub
 

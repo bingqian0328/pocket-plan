@@ -7,6 +7,12 @@
 - Dashboard: https://supabase.com/dashboard/project/ofokilcqlmgxhkihsmvt
 - API URL: https://ofokilcqlmgxhkihsmvt.supabase.co
 
+## Currency and goal-link update — 2026-12-05
+
+- Applied `002_asset_currencies_and_goal_links.sql` to the connected project successfully. Existing assets retain MYR and existing goals retain manual progress.
+- Added supported-currency and progress-source constraints, plus an invoker-rights trigger that rejects links to other owners’ assets. Existing per-user RLS policies remain active.
+- Ran rollback-only database checks successfully for USD assets, legacy MYR defaults, valid links, cross-user link rejection, empty/duplicate links, unsupported currencies and asset visibility. No synthetic fixtures were retained.
+
 ## Completed
 
 - Created the database and ran `supabase/migrations/001_initial.sql` successfully.

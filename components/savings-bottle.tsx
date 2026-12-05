@@ -9,15 +9,15 @@ export function BottleMark({ size = 24 }: { size?: number }) {
 }
 
 export default function SavingsBottle({ saved, target, color, name, compact = false }: {
-  saved: number; target: number; color: string; name: string; compact?: boolean;
+  saved: number | null; target: number; color: string; name: string; compact?: boolean;
 }) {
   const id = useId().replaceAll(":", "");
-  const progress = percent(saved, target);
+  const progress = saved === null ? 0 : percent(saved, target);
   const fill = Math.max(0, Math.min(progress, 100));
   const surface = 202 - fill / 100 * 170;
   const tint = themeColor(color);
   const shape = "M68 28H112V51C112 58 139 62 144 81C147 91 146 181 145 196Q145 208 132 208H48Q35 208 35 196C34 181 33 91 36 81C41 62 68 58 68 51Z";
-  return <div className={`savings-bottle ${compact ? "mini" : ""}`} role="progressbar" aria-label={`${name} savings`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={fill} aria-valuetext={`${progress}% saved; ${saved / 100} MYR of ${target / 100} MYR`}>
+  return <div className={`savings-bottle ${compact ? "mini" : ""}`} role="progressbar" aria-label={`${name} savings`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={fill} aria-valuetext={saved === null ? "Progress unavailable. Check linked assets or exchange rate." : `${progress}% saved; ${saved / 100} MYR of ${target / 100} MYR`}>
     <svg viewBox="0 0 180 230" width="180" height="230" aria-hidden="true">
       <defs>
         <clipPath id={`${id}-clip`}><path d={shape}/></clipPath>
@@ -38,6 +38,6 @@ export default function SavingsBottle({ saved, target, color, name, compact = fa
       <path d="M62 56C62 68 43 69 42 87V194Q42 201 52 201" fill="none" stroke={`url(#${id}-edge)`} strokeWidth="2" opacity=".7"/>
       <rect x="60" y="20" width="60" height="12" rx="5" fill="#FFFEF8" stroke="#E8DBC0"/>
     </svg>
-    <div className={`bottle-label ${fill >= 48 && tint.toLowerCase() === "#895129" ? "on-dark" : ""}`}><strong>{progress}%</strong>{!compact && <span>{progress >= 100 ? "GOAL REACHED" : "OF YOUR GOAL"}</span>}</div>
+    <div className={`bottle-label ${fill >= 48 && tint.toLowerCase() === "#895129" ? "on-dark" : ""}`}><strong>{saved === null ? "—" : progress + "%"}</strong>{!compact && <span>{saved === null ? "AWAITING VALUE" : progress >= 100 ? "GOAL REACHED" : "OF YOUR GOAL"}</span>}</div>
   </div>;
 }

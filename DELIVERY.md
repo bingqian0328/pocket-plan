@@ -1,5 +1,14 @@
 # Delivery and setup status
 
+## USD assets and portfolio-linked goals — 2026-12-05
+
+- Add MYR/USD asset currency selection with native balances preserved and converted MYR estimates.
+- Use the public Frankfurter USD/MYR endpoint, refresh every minute while visible, and show source date, check time and cached/unavailable states. Reference rates are published once or a few times daily, not continuously traded quotes.
+- Link goal progress to total net worth or selected assets, with automatic recalculation and explicit overlap/missing-asset handling.
+- Apply the additive cloud migration and pass rollback-only live database ownership/constraint checks.
+- Validation: all 25 automated tests, TypeScript and production build pass; browser checks cover public rate retrieval, USD add/edit, net-worth changes, selected-asset links and reload persistence on desktop/mobile.
+- Browser record mutations used an isolated sample workspace; owner financial records were not edited for testing.
+
 ## Honeycomb UI update — 2026-12-05
 
 - Implement the reviewed Figma direction across Overview, Transactions, Budgets, Savings goals, Portfolio and Settings.
