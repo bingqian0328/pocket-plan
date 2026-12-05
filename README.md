@@ -76,11 +76,11 @@ The Settings configuration is useful on a static deployment and is retained on t
 
 ## Public USD/MYR reference rates
 
-The browser fetches `https://api.frankfurter.dev/v2/rate/USD/MYR` from [Frankfurter](https://frankfurter.dev/), without an API key. Only the currency pair is sent, never asset balances, names, account data or credentials.
+The browser calls the same-origin `/api/exchange-rate` endpoint. The backend fetches `https://api.frankfurter.dev/v2/rate/USD/MYR?date=YYYY-MM-DD` from [Frankfurter](https://frankfurter.dev/), using today’s date in Asia/Kuala_Lumpur. Only the currency pair and as-of date are sent upstream, never browser headers, Telegram launch data, balances, account data or credentials. No API key is needed.
 
-The app checks on load, every 60 seconds while visible, on focus/return online, and on manual refresh. Frankfurter publishes reference rates once or a few times daily; these are valuation estimates, not executable or tick-by-tick trading quotes, and exclude exchange fees. The source date and last check time are displayed.
+The app checks on load, every 60 seconds while visible, on focus/return online, and on manual refresh. The public backend response can be cached at the CDN for 60 seconds; errors are not cached. An 8-second upstream timeout fits within the browser’s 15-second request window. Frankfurter publishes reference rates once or a few times daily; these are valuation estimates, not executable or tick-by-tick trading quotes, and exclude exchange fees. The source date and last check time are displayed.
 
-A validated last available rate is cached locally and labelled when a refresh fails. With no usable rate, USD-dependent totals and goal progress show unavailable; MYR-only assets and manual goals still work. No hardcoded or 1:1 fallback is used.
+The as-of date prevents a future-dated latest quote from making all conversions unavailable. Responses still undergo currency, date and numeric validation; dates are checked against the Malaysian calendar day, including the eight hours before UTC midnight. A validated last available rate is cached locally and labelled when a refresh fails. With no usable rate, USD-dependent totals and goal progress show unavailable; MYR-only assets and manual goals still work. No hardcoded or 1:1 fallback is used.
 
 Run `supabase/tests/currency_and_links.sql` for rollback-only ownership and constraint checks after migration 002.
 

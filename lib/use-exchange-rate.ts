@@ -16,9 +16,9 @@ export function useExchangeRate() {
     const controller = new AbortController();
     active.current = controller;
     setLoading(true);
-    const timeout = setTimeout(() => controller.abort(), 10000);
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      // Only the currency pair is sent. No balances or account data leave the app.
+      // Same-origin endpoint; the server sends only the currency pair and as-of date upstream.
       const response = await fetch(FX_ENDPOINT, { signal: controller.signal, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
       if (!response.ok) throw new Error("Exchange rate is temporarily unavailable.");
       const next = parseExchangeRate(await response.json());

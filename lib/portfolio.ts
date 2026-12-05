@@ -1,13 +1,17 @@
 import type { Asset, Goal } from "./model.ts";
+import { TIMEZONE } from "./model.ts";
 
 export type ExchangeRate = { base: "USD"; quote: "MYR"; rate: number; date: string; checkedAt: string };
-export const FX_ENDPOINT = "https://api.frankfurter.dev/v2/rate/USD/MYR";
+export const FX_ENDPOINT = "/api/exchange-rate";
+export function exchangeRateDate(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
 
 export function parseExchangeRate(input: unknown, now = new Date()): ExchangeRate {
   if (!input || typeof input !== "object") throw new Error("Invalid exchange-rate response.");
   const row = input as Record<string, unknown>;
   const date = typeof row.date === "string" ? row.date : "";
-  if (row.base !== "USD" || row.quote !== "MYR" || typeof row.rate !== "number" || !Number.isFinite(row.rate) || row.rate <= 0 || row.rate > 10000 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date || date > now.toISOString().slice(0, 10)) {
+  if (row.base !== "USD" || row.quote !== "MYR" || typeof row.rate !== "number" || !Number.isFinite(row.rate) || row.rate <= 0 || row.rate > 10000 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date || date > exchangeRateDate(now)) {
     throw new Error("The provider returned an invalid USD/MYR rate.");
   }
   return { base: "USD", quote: "MYR", rate: row.rate, date, checkedAt: now.toISOString() };

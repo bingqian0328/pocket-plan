@@ -88,3 +88,10 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 
 - Correct deployment notes to record the owner explicitly chose public visibility. No visibility change was submitted.
 - Validation: latest automatic production deployment is Ready and current; Telegram login and cloud refresh were verified. Documentation-only change.
+
+## 2026-12-06 — fix: fetch valid USD MYR references for the Mini App
+
+- Fix future-dated provider latest responses by requesting the Malaysian as-of date through a same-origin server endpoint.
+- Keep currency/date/rate validation, native balances, linked-goal derivation and last-available-rate fallback; forward no user headers or credentials upstream.
+- Validation: 35 automated tests, TypeScript, production build and a real HTTP request to the built rate endpoint pass.
+- Production Mini App verification follows the automatic Vercel deployment; iOS/Android-specific QA is not repeated in this commit.

@@ -1,5 +1,12 @@
 # Delivery and setup status
 
+## Mini App USD/MYR rate fix — 2026-12-05
+
+- Reproduced the unavailable-rate state in Telegram Web. The provider’s unbounded latest endpoint returned a future reference date, while the explicit current-date request returned a valid USD/MYR rate.
+- Route public quotes through `/api/exchange-rate`, request the Malaysian as-of date, and keep strict validation and last-available-rate fallback. No account data or Telegram credentials are sent to the provider.
+- Add regression coverage for the observed future-date failure, Malaysian midnight, malformed rates, provider errors/timeouts and the same-origin request boundary.
+- Validation: all 35 tests, TypeScript and the production Next.js build pass. A real HTTP request to the built server returned a validated USD/MYR quote for the Malaysian date. Production Mini App verification follows deployment. Native balances and saved goal values are unchanged.
+
 ## Vercel production deployment — 2026-12-05
 
 - Live website: https://pocket-plan-pi.vercel.app. The HTTPS dashboard loads without a Vercel login interstitial.
