@@ -9,7 +9,7 @@
 - Supabase Site URL and its exact allowed production redirect are `https://pocket-plan-pi.vercel.app`; both existing local development redirects remain.
 - BotFather confirmed the Open app menu and main Mini App URL were saved to this production address.
 - Vercel's optional model-training data sharing is opted out.
-- Telegram's first-launch disclosure is awaiting owner confirmation before end-to-end authentication testing. No owner backup has been imported.
+- With owner confirmation of Telegram’s launch disclosure, the Mini App opened successfully in Telegram Web. Settings confirmed Telegram sign-in, authenticated cloud refresh succeeded, and the native Back button returned to Overview. No owner backup has been imported. iOS/Android client checks remain pending.
 
 Pocket Plan now needs a Next.js server for `/api/auth/telegram`; a static export cannot provide Telegram authentication. `npm run build` creates `.next/`; use `npm start` for production or deploy with Vercel's Next.js preset. The older `scripts/serve.mjs` serves previous static exports only.
 

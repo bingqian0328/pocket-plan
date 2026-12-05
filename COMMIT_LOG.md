@@ -77,3 +77,9 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 - Validation: production deployment reached Ready; HTTPS dashboard loads; secret is stored only in Vercel server configuration; BotFather confirmed menu and main Mini App URLs.
 - Documentation-only change; existing 31 tests and production build passed in the implementation commit.
 - Remaining: owner confirmation of Telegram first-launch disclosure, end-to-end session and device checks, and reviewed owner-data import.
+
+## 2026-12-05 — docs: verify the live Telegram cloud workspace
+
+- Record successful owner-approved Mini App launch, Telegram sign-in, authenticated cloud refresh and native Back navigation.
+- Validation: verified the running production application in Telegram Web; this commit updates documentation only.
+- Remaining: iOS/Android client checks and reviewed backup import; original owner device data is unchanged.
