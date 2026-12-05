@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: "A little clarity for your everyday spending, budgets and bigger goals.",
   manifest: "/manifest.webmanifest", appleWebApp: { capable: true, title: "Pocket Plan", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#173c35" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFFDD0" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body>{children}</body></html>;
 }

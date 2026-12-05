@@ -34,10 +34,10 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 - Send the first owner email sign-in link. Authenticated app session and expense save verification remain pending the owner opening it.
 - Validation: live schema execution succeeded; cross-user isolation tests completed without errors; production build and TypeScript checks pass. No database passwords or secret/service-role keys were committed.
 
+## 2026-12-05 — feat: implement Honeycomb website design and savings bottles
 
-## 2026-12-05 — Publish source to private GitHub repository
-
-- Imported the current Pocket Plan source into `bingqian0328/pocket-plan`.
-- Excluded local environment values, personal records, dependencies and generated output.
-- Verification: scanned all four local commits for credential patterns; no matches found.
-- No functional code changed. The GitHub import starts a separate history from the local repository.
+- Match the reviewed Figma design across all six views with cream surfaces, honey actions, warm brown typography, category icons and mobile navigation.
+- Add reusable glass savings bottles with dynamic liquid levels, accessible progress and empty/completed goal states.
+- Preserve financial calculations and Supabase persistence; map legacy colours for display without rewriting saved records.
+- Validation: TypeScript, all 19 tests and optimized production build pass. Browser checks cover desktop, 390px and 320px layouts, filtering, expense add/edit and savings contributions.
+- Limitations: authenticated cloud writes were not repeated; UI mutation checks used isolated sample data. Figma connector access was unavailable, so the signed-in browser supplied the design reference.

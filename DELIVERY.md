@@ -1,5 +1,14 @@
 # Delivery and setup status
 
+## Honeycomb UI update — 2026-12-05
+
+- Implement the reviewed Figma direction across Overview, Transactions, Budgets, Savings goals, Portfolio and Settings.
+- Use cream surfaces, yellow actions, warm brown typography and category-specific line icons.
+- Render savings goals as glass bottles with dynamic liquid levels, including empty and completed goals.
+- Keep existing integer-sen calculations and the Supabase persistence boundary; map legacy colours for display without rewriting saved records.
+- Verify production build, TypeScript and all 19 tests. Browser checks cover desktop, 390px and 320px mobile layouts, filtering, expense add/edit and savings contribution/edit.
+- Authenticated cloud writes were not repeated during this UI-only verification; browser mutation checks used isolated sample data.
+
 ## Implemented
 
 - Next.js App Router website with responsive desktop/mobile layouts.
@@ -24,7 +33,7 @@
 
 ## Not yet completed or verified
 
-- **GitHub:** local Git history exists, but the private remote repository has not yet been created. Initial setup was blocked by unavailable CLI/browser access; browser access is now restored.
+- **GitHub:** source is tracked in the private repository https://github.com/bingqian0328/pocket-plan.
 - **Hosting:** source synchronization was attempted using the private hosting service. It failed with `Could not resolve host: git.chatgpt-team.site`; there is no verified live deployment URL.
 - **First app sign-in:** the owner needs to open the emailed sign-in link. Authenticated app loading and expense persistence will be verified afterward. Database user isolation has already passed live testing.
 - **Browser QA:** browser control is restored, and the local dashboard and Settings screens are confirmed to load. Mobile layout testing remains pending.
