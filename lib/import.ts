@@ -10,7 +10,7 @@ const uuid = (value: unknown) => typeof value === "string" && /^[a-f\d]{8}-(?:[a
 export function prepareImport(raw: string, newId = () => crypto.randomUUID()): Data {
   if (new TextEncoder().encode(raw).length > 5_000_000) throw new Error("Choose a backup smaller than 5 MB.");
   const backup = JSON.parse(raw);
-  if (backup?.version !== 1 || !["local", "cloud"].includes(backup.mode) || !backup.data) throw new Error("Choose a Pocket Plan device or cloud backup. Sample data cannot be imported.");
+  if (backup?.version !== 1 || !["local", "cloud"].includes(backup.mode) || !backup.data) throw new Error("Choose a pocketbee device or cloud backup. Sample data cannot be imported.");
   const d = backup.data as Data;
   for (const kind of ["categories", "expenses", "assets", "goals"] as const) {
     if (!Array.isArray(d[kind]) || d[kind].length > 20000) throw new Error("Invalid backup records.");

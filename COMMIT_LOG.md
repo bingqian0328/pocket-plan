@@ -95,3 +95,11 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 - Keep currency/date/rate validation, native balances, linked-goal derivation and last-available-rate fallback; forward no user headers or credentials upstream.
 - Validation: 35 automated tests, TypeScript, production build and a real HTTP request to the built rate endpoint pass.
 - Production Mini App verification follows the automatic Vercel deployment; iOS/Android-specific QA is not repeated in this commit.
+
+## 2026-12-06 — feat: launch pocketbee branding and multiple expense entry
+
+- Apply the reviewed pocketbee bee identity, hidden net-worth toggle, chart amount tooltips, simplified pages and icon-only mobile navigation with a More sheet.
+- Restrict anonymous email requests to admin sign-in and let only the verified administrator send sign-in or sign-up links to chosen recipients; retain Telegram authentication and existing account identifiers.
+- Add responsive multiple-expense entry for up to 50 rows with individual dates and categories, MYR totals, review, confirmation, draft protection, atomic batch writes and stable-ID retries; preserve one-click single entry.
+- Validation: all 54 tests, TypeScript and the optimized production build pass; desktop and 390px/320px browser checks confirm validation, date persistence, review, sample batch save, reload persistence, single-entry behavior and no horizontal overflow.
+- Limitations: live cloud mutations and email delivery were not exercised during this release; custom SMTP is required for recipients outside the Supabase project team. No database migration or production environment change is required. Production deployment verification follows the push.

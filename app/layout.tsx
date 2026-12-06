@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Pocket Plan — Make room for what matters",
+  title: "pocketbee — Small steps. Sweeter goals.",
   description: "A little clarity for your everyday spending, budgets and bigger goals.",
-  manifest: "/manifest.webmanifest", appleWebApp: { capable: true, title: "Pocket Plan", statusBarStyle: "default" },
+  manifest: "/manifest.webmanifest", icons: { icon: "/icon.svg" }, appleWebApp: { capable: true, title: "pocketbee", statusBarStyle: "default" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFFDD0" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

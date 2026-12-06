@@ -5,6 +5,9 @@ import { readAllUserRows, type CloudTable } from "./cloud";
 import { encodeRecord as encode, decodeGoal, decodeAsset } from "./cloud-records";
 import { demoData, emptyData, type Asset, type Category, type Data, type Expense, type Goal, type RecordKind, type Settings } from "./model";
 import { telegramApp } from "./telegram";
+import { canRequestAdminLink, isAdminIdentity, normalizeRecipientEmail } from "./auth-policy";
+import { mergeExpenseBatch, prepareExpenseBatch, writeCloudExpenseBatch } from "./expense-batch";
+import { today } from "./model";
 
 type Mode = "demo" | "local" | "cloud";
 type Row = Category | Expense | Goal | Asset;
@@ -101,7 +104,7 @@ export function usePocket() {
       const storedConfig = localStorage.getItem(CONFIG_KEY);
       const env = { url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", key: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "" };
       const app = telegramApp();
-      const connection = app?.initData ? env : storedConfig ? JSON.parse(storedConfig) as Connection : env;
+      const connection = env.url && env.key ? env : storedConfig ? JSON.parse(storedConfig) as Connection : env;
       setConfig(connection);
       if (app?.initData) {
         setTelegramStatus("pending");
@@ -121,8 +124,13 @@ export function usePocket() {
   async function mutate(action: () => Promise<void>, update: (current: Data) => Data) {
     if (mutationLock.current || !data) throw new Error("Please wait for the current operation.");
     if (mode === "cloud" && (!session || readyUser.current !== session.user.id)) throw new Error("Wait for your cloud data to finish loading.");
+    const generation = fetchGeneration.current;
     mutationLock.current = true; setBusy(true);
-    try { await action(); setData(current => current ? update(current) : current); }
+    try {
+      await action();
+      if (generation !== fetchGeneration.current) throw new Error("Your workspace changed. Check the original workspace before retrying.");
+      setData(current => current && generation === fetchGeneration.current ? update(current) : current);
+    }
     finally { mutationLock.current = false; setBusy(false); }
   }
   async function save(kind: RecordKind, row: Row) {
@@ -132,6 +140,25 @@ export function usePocket() {
         if (issue) throw new Error(issue.message);
       }
     }, current => ({ ...current, [kind]: current[kind].some(r => r.id === row.id) ? current[kind].map(r => r.id === row.id ? row : r) : [...current[kind], row] }));
+  }
+  async function saveExpenses(rows: Expense[]) {
+    if (!data) throw new Error("Wait for your workspace to finish loading.");
+    if (rows.some(row => !Number.isSafeInteger(row.amount) || row.amount <= 0)) throw new Error("Expense amounts must be positive integer sen.");
+    // Validate again at the persistence boundary, including after a category change.
+    const checked = prepareExpenseBatch(rows.map(row => ({ ...row, amount: (row.amount / 100).toFixed(2) })), data.categories, today(), rows[0]?.createdAt ?? "");
+    const generation = fetchGeneration.current;
+    const owner = session?.user.id;
+    await mutate(async () => {
+      if (mode === "cloud") {
+        const client = clientRef.current;
+        if (!client || !owner) throw new Error("Please sign in again.");
+        await writeCloudExpenseBatch(checked, owner, (payload, options) => client.from("expenses").upsert(payload, options));
+      } else {
+        // Commit the complete local batch before showing success. Storage errors keep the draft.
+        localStorage.setItem(CACHE_KEY(mode), JSON.stringify({ ...data, expenses: mergeExpenseBatch(data.expenses, checked) }));
+      }
+      if (generation !== fetchGeneration.current || (mode === "cloud" && authUser.current !== owner)) throw new Error("Your workspace changed. Check the original workspace before retrying.");
+    }, current => ({ ...current, expenses: mergeExpenseBatch(current.expenses, checked) }));
   }
   async function remove(kind: RecordKind, id: string) {
     await mutate(async () => {
@@ -155,18 +182,28 @@ export function usePocket() {
     setMode("local"); localStorage.setItem(MODE_KEY, "local");
     const cached = localStorage.getItem(CACHE_KEY("local")); setData(cached ? JSON.parse(cached) : emptyData()); setError("");
   }
-  async function signIn(connection: Connection, email: string) {
-    const client = attachClient(connection); setConfig(connection);
-    localStorage.setItem(CONFIG_KEY, JSON.stringify(connection));
-    const { error: issue } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
-    if (issue) throw new Error(issue.message);
+  async function signInAdmin(recipient?: string) {
+    if (!canRequestAdminLink(session?.user)) throw new Error("Email sign-in is available only to the administrator.");
+    if (recipient !== undefined && !isAdminIdentity(session?.user)) throw new Error("Sign in as the administrator to choose a recipient.");
+    const email = recipient === undefined ? undefined : normalizeRecipientEmail(recipient);
+    if (email === null) throw new Error("Enter a valid recipient email address.");
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (session) {
+      const current = await clientRef.current?.auth.getSession();
+      const token = current?.data.session?.access_token;
+      if (!token) throw new Error("Please sign in again.");
+      headers.Authorization = `Bearer ${token}`;
+    }
+    const response = await fetch("/api/auth/admin", { method: "POST", headers, body: JSON.stringify(email === undefined ? {} : { email }), cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok || result.ok !== true) throw new Error(result.error ?? "Could not request the sign-in email. Please try again.");
   }
   async function signOut() { const { error: issue } = await clientRef.current!.auth.signOut(); if (issue) throw new Error(issue.message); }
   async function signInTelegram(connection = config) {
     setTelegramStatus("pending"); setError("");
     try {
       const app = telegramApp();
-      if (!app?.initData) throw new Error("Open Pocket Plan using the bot's Open app button.");
+      if (!app?.initData) throw new Error("Open pocketbee using the bot's Open app button.");
       const client = attachClient(connection);
       launchRequest.current ??= fetch("/api/auth/telegram", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData: app.initData }), cache: "no-store" }).then(async response => {
         const result = await response.json();
@@ -196,5 +233,5 @@ export function usePocket() {
     } finally { mutationLock.current = false; setBusy(false); }
   }
   function refresh() { if (clientRef.current && session) void loadCloud(clientRef.current, session.user.id); }
-  return { data, mode, session, config, error, busy, cloudLoading, telegramStatus, signInTelegram, importBackup, save, remove, saveSettings, startLocal, signIn, signOut, refresh, clearError: () => setError("") };
+  return { data, mode, session, config, error, busy, cloudLoading, telegramStatus, signInTelegram, importBackup, save, saveExpenses, remove, saveSettings, startLocal, signInAdmin, signOut, refresh, clearError: () => setError("") };
 }
