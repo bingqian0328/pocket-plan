@@ -15,7 +15,7 @@ Pocket Plan now needs a Next.js server for `/api/auth/telegram`; a static export
 
 ## Vercel
 
-Import the private personal repository `bingqian0328/pocket-plan`, choose Hobby for personal noncommercial use, use the repository root and the default Next.js preset. Use Node.js 22 or newer. Do not override the output directory to `out`.
+Import the personal repository `bingqian0328/pocket-plan` (public by owner choice), choose Hobby for personal noncommercial use, use the repository root and the default Next.js preset. Use Node.js 22 or newer. Do not override the output directory to `out`.
 
 Configure these environment variables for Production (and only trusted previews if needed):
 
@@ -26,17 +26,29 @@ Configure these environment variables for Production (and only trusted previews 
 | `SUPABASE_SECRET_KEY` | Server-only Supabase secret or legacy service-role key; never expose in client code, logs or Git |
 | `TELEGRAM_BOT_ID` | Public numeric ID: `9284626593` |
 
-The bot token stays in BotFather; this website does not require it. Never put a secret in a `NEXT_PUBLIC_` variable. Redeploy after changing environment variables. Keep the production URL reachable by Telegram without a Vercel login interstitial. Authenticated records remain private through Supabase owner policies.
+The Next.js website does not require the bot token. The daily reminder uses a separate, encrypted copy in Supabase Vault as described below. Never put a secret in a `NEXT_PUBLIC_` variable. Redeploy after changing environment variables. Keep the production URL reachable by Telegram without a Vercel login interstitial. Authenticated records remain private through Supabase owner policies.
 
 Set Supabase Authentication → URL Configuration Site URL and allowed redirect to the exact deployed HTTPS origin. Keep the local development redirects if still used. Apply migrations 001, 002 and 003 in sequence; migration 003 adds the one-time import function. Never rerun a non-idempotent migration that has already succeeded.
 
 ## BotFather
 
-Created bot: https://t.me/pocketplan_bq_bot (display name Pocket Plan).
+Created bot: https://t.me/pocketplan_bq_bot (current display name PocketBee, originally Pocket Plan).
 
 After verifying the production URL, configure this bot's Main Mini App and menu button to that exact HTTPS URL. Main Mini App is under `/mybots` → Pocket Plan → Bot Settings → Configure Mini App. `/setmenubutton` can configure an Open app menu button. Use the main Mini App link `https://t.me/pocketplan_bq_bot?startapp` after enabling it.
 
 No webhook or polling worker is needed for launching the Mini App. Ordinary chat text commands are not processed by this implementation.
+
+## Daily spending reminder — enabled 2026-12-06
+
+The owner-only reminder runs in the existing Supabase production database, independently of Vercel and the owner's computer. The active job is `pocketbee-owner-daily-spending-reminder`, scheduled as `0 14 * * *` with Cron timezone GMT: **22:00 Asia/Kuala_Lumpur every day**. This does not subscribe other Mini App users.
+
+The reminder says “🐝 Time for your daily money check-in. Add today’s spending to pocketbee.” Its **Update my spending** inline Web App button opens `https://pocket-plan-pi.vercel.app`. No balances, expenses or other financial records are included.
+
+The owner approved storing the existing bot token and verified private recipient in Supabase Vault under `pocketbee_reminder_bot_token` and `pocketbee_reminder_chat_id`. Neither value belongs in Git, SQL query text, Vercel public variables or browser application code. The `pocketbee_private` schema and sender function deny access to anonymous and authenticated application roles. Keep the `vault`, `net`, `cron` and `pocketbee_private` schemas out of the public Data API: pg_net briefly queues a URL containing the bot token for its server-side request.
+
+[supabase/operations/daily_spending_reminder.sql](supabase/operations/daily_spending_reminder.sql) records the installed function, schedule, test response check, pause and removal commands. It is an operator-run script, not an automatically applied migration. Run as `postgres` only after configuring both Vault secrets and verifying the scheduler timezone. Re-running under the same database owner updates the named job rather than creating a duplicate; a Vercel deployment does not reapply or enable this job.
+
+Production verification: exactly one active job; next run displayed as 6 December 2026, 22:00 (+0800). One owner-approved test returned HTTP 200 with Telegram `ok: true` for the verified private chat, and the message and button were visible in Telegram Web. Anonymous and authenticated roles could not execute the sender or read Vault secrets. The first scheduled run has not occurred at the time of setup. Cron success confirms queueing only; inspect the pg_net response to verify Telegram acceptance. There is no automatic retry or catch-up after an unavailable database, revoked token or blocked bot; Telegram acceptance does not guarantee the user's device displays a notification.
 
 ## Authentication boundary
 

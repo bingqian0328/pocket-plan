@@ -103,3 +103,11 @@ Each entry is included in the commit it describes. Match subjects with `git log 
 - Add responsive multiple-expense entry for up to 50 rows with individual dates and categories, MYR totals, review, confirmation, draft protection, atomic batch writes and stable-ID retries; preserve one-click single entry.
 - Validation: all 54 tests, TypeScript and the optimized production build pass; desktop and 390px/320px browser checks confirm validation, date persistence, review, sample batch save, reload persistence, single-entry behavior and no horizontal overflow.
 - Limitations: live cloud mutations and email delivery were not exercised during this release; custom SMTP is required for recipients outside the Supabase project team. No database migration or production environment change is required. Production deployment verification follows the push.
+
+## 2026-12-06 — feat: add daily Pocketbee Telegram spending reminder
+
+- Record the production owner-only Supabase Cron job for daily 22:00 Asia/Kuala_Lumpur reminders, using Vault secrets and a private sender function.
+- Add the Mini App action button and operator commands for test delivery, verification, pause and removal; document production configuration without credentials or recipient IDs.
+- Validation: TypeScript, 54 tests and optimized webpack production build passed during reminder setup; final documentation-only edits passed git diff --check and a targeted secret scan.
+- Production verification: one active 0 14 * * * GMT job; approved test returned Telegram HTTP 200 / ok true and appeared with its button in the owner private chat; ordinary application roles cannot execute the sender or read Vault.
+- Limitations: scheduled delivery has not yet run at setup; queueing success is not delivery confirmation, and there is no automatic retry or catch-up after service or credential failures.
